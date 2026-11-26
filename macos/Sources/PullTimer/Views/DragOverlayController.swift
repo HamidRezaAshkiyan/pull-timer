@@ -5,7 +5,7 @@ import PullTimerCore
 /// from the menu bar anchor point to the cursor, plus a live duration & target-time badge.
 @MainActor
 final class DragOverlayController {
-    private var panel: NSPanel?
+    private var panel: FullScreenOverlayPanel?
     private var canvasView: ElasticDragCanvasView?
 
     func begin(anchorScreenPoint: NSPoint, currentScreenPoint: NSPoint, reading: DragReading) {
@@ -16,7 +16,7 @@ final class DragOverlayController {
         canvas.screenOrigin = screen.frame.origin
         canvas.update(anchor: anchorScreenPoint, cursor: currentScreenPoint, reading: reading)
 
-        let overlay = NSPanel(
+        let overlay = FullScreenOverlayPanel(
             contentRect: screen.frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -29,7 +29,9 @@ final class DragOverlayController {
         overlay.ignoresMouseEvents = true
         overlay.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         overlay.contentView = canvas
+        overlay.setFrame(screen.frame, display: true)
         overlay.orderFrontRegardless()
+        canvas.displayIfNeeded()
 
         self.panel = overlay
         self.canvasView = canvas
@@ -37,12 +39,20 @@ final class DragOverlayController {
 
     func update(anchorScreenPoint: NSPoint, currentScreenPoint: NSPoint, reading: DragReading) {
         canvasView?.update(anchor: anchorScreenPoint, cursor: currentScreenPoint, reading: reading)
+        canvasView?.displayIfNeeded()
+        panel?.displayIfNeeded()
     }
 
     func end() {
         panel?.orderOut(nil)
         panel = nil
         canvasView = nil
+    }
+}
+
+private final class FullScreenOverlayPanel: NSPanel {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
     }
 }
 

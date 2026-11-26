@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let alertBanner = AlertBannerController()
 
     private var statusItem: NSStatusItem!
-    private var dragView: StatusBarDragView?
+    private let dragTracker = StatusBarDragTracker()
     private var popover: NSPopover!
     private var ticker: Timer?
     private var cancellables = Set<AnyCancellable>()
@@ -55,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        dragTracker.detach()
         hotKeyManager.unregister()
         ticker?.invalidate()
     }
@@ -92,25 +93,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.title = "⏱"
         }
 
-        let overlay = StatusBarDragView(frame: button.bounds)
-        overlay.autoresizingMask = [.width, .height]
-        overlay.maxHoursProvider = { [weak self] in
+        dragTracker.maxHoursProvider = { [weak self] in
             self?.store.settings.maxDragHours ?? 12
         }
-        overlay.hapticsEnabledProvider = { [weak self] in
+        dragTracker.hapticsEnabledProvider = { [weak self] in
             self?.store.settings.hapticFeedbackEnabled ?? true
         }
-        overlay.onClick = { [weak self] in
+        dragTracker.onClick = { [weak self] in
             self?.togglePopover()
         }
-        overlay.onDragBegan = { [weak self] anchor, cursor, reading in
+        dragTracker.onDragBegan = { [weak self] anchor, cursor, reading in
             self?.popover.performClose(nil)
             self?.dragOverlay.begin(anchorScreenPoint: anchor, currentScreenPoint: cursor, reading: reading)
         }
-        overlay.onDragChanged = { [weak self] anchor, cursor, reading in
+        dragTracker.onDragChanged = { [weak self] anchor, cursor, reading in
             self?.dragOverlay.update(anchorScreenPoint: anchor, currentScreenPoint: cursor, reading: reading)
         }
-        overlay.onDragEnded = { [weak self] reading, releasePoint in
+        dragTracker.onDragEnded = { [weak self] reading, releasePoint in
             guard let self else { return }
             self.dragOverlay.end()
             guard let duration = reading?.duration else { return }
@@ -124,8 +123,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
         }
 
-        button.addSubview(overlay)
-        self.dragView = overlay
+        button.target = nil
+        button.action = nil
+        dragTracker.attach(to: button)
     }
 
     private func setupPopover() {

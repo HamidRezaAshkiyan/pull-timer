@@ -146,8 +146,8 @@ private struct TitlePromptView: View {
                 .controlSize(.small)
             }
 
-            Text("Return to start • Option+Return for newline • Esc to cancel")
-                .font(.system(size: 10))
+            Text("⏎ Start  •  ⌥⏎ New line  •  Esc Cancel")
+                .font(.system(size: 10.5))
                 .foregroundStyle(.tertiary)
         }
         .padding(14)
