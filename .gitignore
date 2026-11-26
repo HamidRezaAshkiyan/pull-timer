@@ -1,0 +1,15 @@
+# macOS / Swift
+macos/.build/
+macos/.swiftpm/
+macos/dist/
+*.xcodeproj
+*.xcworkspace
+.DS_Store
+
+# Windows / .NET
+windows/**/bin/
+windows/**/obj/
+windows/.vs/
+windows/dist/
+*.user
+*.suo

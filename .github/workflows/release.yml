@@ -1,0 +1,55 @@
+name: Release PullTimer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, Self-Test & Package PullTimer.app
+        run: |
+          chmod +x scripts/bundle-macos.sh
+          ./scripts/bundle-macos.sh
+          cd macos/dist
+          ditto -c -k --sequesterRsrc --keepParent PullTimer.app PullTimer-macOS-arm64.zip
+      - name: Upload macOS Release Asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release upload "$TAG_NAME" macos/dist/PullTimer-macOS-arm64.zip --clobber
+
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+      - name: Run Windows Core Unit Tests
+        run: dotnet test windows/tests/PullTimer.Core.Tests/PullTimer.Core.Tests.csproj -c Release
+      - name: Publish Windows WinUI 3 App
+        shell: pwsh
+        run: |
+          dotnet publish windows/src/PullTimer.App/PullTimer.App.csproj -c Release -r win-x64 -p:Platform=x64 -o dist/PullTimer-Windows-x64
+          Compress-Archive -Path dist/PullTimer-Windows-x64/* -DestinationPath dist/PullTimer-Windows-x64.zip -Force
+      - name: Upload Windows Release Asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release upload "$env:TAG_NAME" dist/PullTimer-Windows-x64.zip --clobber

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="PullTimer.App.Windows.PullHandleWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="PullTimer Handle">
+    <Grid
+        x:Name="RootGrid"
+        Background="#E61A1D24"
+        CornerRadius="14"
+        BorderBrush="#5538C7D9"
+        BorderThickness="1.2"
+        Padding="10,6"
+        PointerPressed="Handle_PointerPressed"
+        PointerMoved="Handle_PointerMoved"
+        PointerReleased="Handle_PointerReleased">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <FontIcon Glyph="&#xE916;" FontSize="14" Foreground="#38C7D9" />
+            <TextBlock
+                x:Name="StatusText"
+                Text="Pull to set timer"
+                Foreground="White"
+                FontSize="12.5"
+                FontWeight="SemiBold"
+                VerticalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Window>
