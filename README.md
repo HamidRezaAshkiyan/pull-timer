@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/icon-1024.png" width="128" height="128" alt="PullTimer App Icon" />
+</p>
+
 # PullTimer
 
 **PullTimer** is a free, open-source, lightweight alternative to [Gestimer](https://maddin.io/gestimer/) for **macOS** and **Windows**.

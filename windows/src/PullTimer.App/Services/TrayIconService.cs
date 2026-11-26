@@ -30,7 +30,14 @@ public sealed class TrayIconService : IDisposable
 
     public void Initialize()
     {
-        var hIcon = LoadIcon(nint.Zero, (nint)32512 /* IDI_APPLICATION */);
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        var hIcon = File.Exists(iconPath)
+            ? LoadImage(nint.Zero, iconPath, 1 /* IMAGE_ICON */, 32, 32, 0x0010 /* LR_LOADFROMFILE */)
+            : nint.Zero;
+        if (hIcon == nint.Zero)
+        {
+            hIcon = LoadIcon(nint.Zero, (nint)32512 /* IDI_APPLICATION */);
+        }
         _data = new NotifyIconData
         {
             cbSize = (uint)Marshal.SizeOf<NotifyIconData>(),
@@ -84,4 +91,7 @@ public sealed class TrayIconService : IDisposable
 
     [DllImport("user32.dll")]
     private static extern nint LoadIcon(nint hInstance, nint lpIconName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern nint LoadImage(nint hInst, string name, uint type, int cx, int cy, uint fuLoad);
 }

@@ -158,7 +158,7 @@ public sealed partial class MainWindow : Window
         {
             CornerRadius = new CornerRadius(10),
             Padding = new Thickness(12),
-            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(24, 128, 128, 128)),
+            Background = new SolidColorBrush(global::Windows.UI.Color.FromArgb(24, 128, 128, 128)),
             Child = panel
         };
     }
@@ -191,7 +191,7 @@ public sealed partial class MainWindow : Window
         {
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(10, 6, 10, 6),
-            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(14, 128, 128, 128)),
+            Background = new SolidColorBrush(global::Windows.UI.Color.FromArgb(14, 128, 128, 128)),
             Child = grid
         };
     }

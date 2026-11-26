@@ -81,7 +81,9 @@ public sealed partial class PullHandleWindow : Window
     {
         if (!_isTracking) return;
         var current = e.GetCurrentPoint(RootGrid).Position;
-        var dist = Math.Hypot(current.X - _pressOrigin.X, current.Y - _pressOrigin.Y);
+        var dx = current.X - _pressOrigin.X;
+        var dy = current.Y - _pressOrigin.Y;
+        var dist = Math.Sqrt(dx * dx + dy * dy);
 
         if (dist >= 16.0)
         {
